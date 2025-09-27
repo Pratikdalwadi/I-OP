@@ -2,16 +2,28 @@ import { useState } from "react";
 import { FileText, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import DocumentUpload from "@/components/document-upload";
 import ExtractionSettings from "@/components/extraction-settings";
 import ExtractionResults from "@/components/extraction-results";
 import ProcessingHistory from "@/components/processing-history";
 import { ExtractionSettings as ExtractionSettingsType } from "@/types/api";
+import { ExtractionJob } from "@shared/schema";
 
 export default function Home() {
   const [aiProvider, setAiProvider] = useState<'openai' | 'gemini'>('gemini');
   const [selectedDocumentId, setSelectedDocumentId] = useState<string>('');
   const [activeJobId, setActiveJobId] = useState<string>('');
+  const [, setLocation] = useLocation();
+
+  // Fetch job data to get documentId for navigation
+  const { data: jobData } = useQuery({
+    queryKey: ['/api/extraction', activeJobId],
+    enabled: !!activeJobId,
+  });
+
+  const job = (jobData as { job?: ExtractionJob })?.job;
 
   const defaultSettings: ExtractionSettingsType = {
     aiProvider,
@@ -23,6 +35,35 @@ export default function Home() {
 
   const handleExtractionStart = (jobId: string) => {
     setActiveJobId(jobId);
+  };
+
+  // Callback for region highlighting - navigates to preview page with region parameters
+  const handleRegionHighlight = (regionId: string | null, regionType: string) => {
+    if (!job?.documentId || !activeJobId) return;
+    
+    const params = new URLSearchParams({
+      jobId: activeJobId,
+      tab: 'extract',
+    });
+    
+    if (regionId) {
+      params.set('regionId', regionId);
+      params.set('regionType', regionType);
+    }
+    
+    setLocation(`/preview/${job.documentId}?${params.toString()}`);
+  };
+
+  // Callback for showing bounding boxes - navigates to preview page with bounding box visualization
+  const handleShowBoundingBoxes = () => {
+    if (!job?.documentId || !activeJobId) return;
+    
+    const params = new URLSearchParams({
+      jobId: activeJobId,
+      tab: 'extract',
+    });
+    
+    setLocation(`/preview/${job.documentId}?${params.toString()}`);
   };
 
   return (
@@ -82,6 +123,8 @@ export default function Home() {
           <div className="space-y-6">
             <ExtractionResults 
               jobId={activeJobId}
+              onRegionHighlight={handleRegionHighlight}
+              onShowBoundingBoxes={handleShowBoundingBoxes}
               data-testid="extraction-results-section"
             />
             <ProcessingHistory 
