@@ -14,7 +14,7 @@ import RealTimeBoundingBoxViewer from "./real-time-bounding-box-viewer";
 interface ExtractionResultsProps {
   jobId: string;
   onRegionHighlight?: (regionId: string | null, regionType: string) => void;
-  onShowBoundingBoxes?: () => void;
+  onShowBoundingBoxes?: (regionId?: string | null, regionType?: string) => void;
 }
 
 export default function ExtractionResults({ 
@@ -253,11 +253,13 @@ export default function ExtractionResults({
                         className="border border-border rounded-md p-3 bg-muted/50 cursor-pointer hover:bg-muted/70 transition-colors group" 
                         data-testid={`object-${objIndex}`}
                         onClick={() => {
+                          const regionId = `object-${objIndex}`;
+                          const regionType = 'object';
                           if (onRegionHighlight) {
-                            onRegionHighlight(`object-${objIndex}`, 'object');
+                            onRegionHighlight(regionId, regionType);
                           }
                           if (onShowBoundingBoxes) {
-                            onShowBoundingBoxes();
+                            onShowBoundingBoxes(regionId, regionType);
                           }
                           toast({
                             title: "Region highlighted",
@@ -295,11 +297,13 @@ export default function ExtractionResults({
                   <div 
                     className="cursor-pointer hover:bg-muted/30 p-2 rounded transition-colors"
                     onClick={() => {
+                      const regionId = `table-${index}`;
+                      const regionType = 'table';
                       if (onRegionHighlight) {
-                        onRegionHighlight(`table-${index}`, 'table');
+                        onRegionHighlight(regionId, regionType);
                       }
                       if (onShowBoundingBoxes) {
-                        onShowBoundingBoxes();
+                        onShowBoundingBoxes(regionId, regionType);
                       }
                       toast({
                         title: "Table highlighted",
@@ -338,11 +342,13 @@ export default function ExtractionResults({
                               key={rowIndex}
                               className="hover:bg-blue-50 dark:hover:bg-blue-950 cursor-pointer transition-colors"
                               onClick={() => {
+                                const regionId = `table-${index}-row-${rowIndex}`;
+                                const regionType = 'table';
                                 if (onRegionHighlight) {
-                                  onRegionHighlight(`table-${index}-row-${rowIndex}`, 'table');
+                                  onRegionHighlight(regionId, regionType);
                                 }
                                 if (onShowBoundingBoxes) {
-                                  onShowBoundingBoxes();
+                                  onShowBoundingBoxes(regionId, regionType);
                                 }
                                 toast({
                                   title: "Table row highlighted",

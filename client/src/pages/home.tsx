@@ -55,13 +55,21 @@ export default function Home() {
   };
 
   // Callback for showing bounding boxes - navigates to preview page with bounding box visualization
-  const handleShowBoundingBoxes = () => {
+  const handleShowBoundingBoxes = (regionId?: string | null, regionType?: string) => {
     if (!job?.documentId || !activeJobId) return;
     
     const params = new URLSearchParams({
       jobId: activeJobId,
       tab: 'extract',
     });
+    
+    // Preserve region parameters if provided
+    if (regionId) {
+      params.set('regionId', regionId);
+      if (regionType) {
+        params.set('regionType', regionType);
+      }
+    }
     
     setLocation(`/preview/${job.documentId}?${params.toString()}`);
   };
